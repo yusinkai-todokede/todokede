@@ -30,7 +30,7 @@ ol{margin:0;padding-left:1.4em;font-size:16px}
 <div id="go">届出アプリを開いています…</div>
 <div class="w" id="guide">
   <div class="top"><div class="org"><span class="o1">医療法人</span><span class="o2">優心会</span></div><img src="a2-180.png" alt=""><h1>届出アプリ</h1><div>案2　ノート</div></div>
-  <a class="btn" href="https://script.google.com/macros/s/AKfycby0wZIwUZuwbmym8syaPKRT2mo-BCkn2hyE-CcNi-thQxLF0UzdNqDgbGagLbat0BKFqA/exec">届出アプリを開く</a>
+  <a class="btn" href="?go">届出アプリを開く</a>
   <div class="card"><h2>iPhone：ホーム画面に追加する</h2>
     <ol><li>このページを <b>Safari</b> で開く</li><li>画面下の「共有」ボタン（四角から上向きの矢印）を押す</li><li>「<b>ホーム画面に追加</b>」を押す</li><li>名前が「届出」になっているのを確認して「追加」</li></ol></div>
   <div class="card"><h2>Android：ホーム画面に追加する</h2>
@@ -40,14 +40,34 @@ ol{margin:0;padding-left:1.4em;font-size:16px}
 <script>
 (function(){
   var APP='https://script.google.com/macros/s/AKfycby0wZIwUZuwbmym8syaPKRT2mo-BCkn2hyE-CcNi-thQxLF0UzdNqDgbGagLbat0BKFqA/exec';
+  var q=location.search;
   var standalone = window.navigator.standalone === true ||
     (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
-    /[?&]go(=|&|$)/.test(location.search);
-  if (standalone) {
-    document.getElementById('guide').style.display='none';
-    document.getElementById('go').style.display='block';
-    location.replace(APP);
-  }
+    /[?&]go(=|&|$)/.test(q);
+  if (!standalone) return;
+  // うまく開けないときの予備：?direct を付けると、これまでどおり直接開く
+  if (/[?&]direct(=|&|$)/.test(q)) { location.replace(APP); return; }
+  // 前回の名前・文字の大きさを覚えておき、アプリに渡す
+  var KEY='tdk_prefs', prefs={};
+  try { prefs = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { prefs = {}; }
+  window.addEventListener('message', function (e) {
+    if (!/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(e.origin)) return;
+    var d = e.data;
+    if (!d || d.tdk !== 'save' || !/^tdk_(last|big|chief_[A-Za-z0-9_-]+)$/.test(String(d.k))) return;
+    prefs[d.k] = String(d.v == null ? '' : d.v);
+    try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch (er) {}
+  });
+  document.getElementById('guide').style.display='none';
+  document.documentElement.style.background='#f4f5f9';
+  document.body.style.margin='0';
+  var f = document.createElement('iframe');
+  f.setAttribute('credentialless', '');   // Googleのログイン状態を持ち込まない（複数アカウントでも開ける）
+  f.setAttribute('title', '届出アプリ');
+  f.setAttribute('allow', 'clipboard-write');
+  f.src = APP + '?tdkp=' + encodeURIComponent(JSON.stringify(prefs));
+  f.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;border:0;background:#f4f5f9';
+  document.getElementById('go').style.display='none';
+  document.body.appendChild(f);
 })();
 </script>
 </body>
