@@ -1,0 +1,24 @@
+{
+ "name": "届出",
+ "short_name": "届出",
+ "start_url": "a1.html?go",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#24305a",
+ "icons": [
+  {
+   "src": "a1-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "a1-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ],
+ "id": "a1"
+}
