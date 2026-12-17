@@ -1,6 +1,6 @@
 {
- "name": "届出",
- "short_name": "届出",
+ "name": "優心会 届出",
+ "short_name": "優心会 届出",
  "start_url": "a1.html?go",
  "scope": "./",
  "display": "standalone",
